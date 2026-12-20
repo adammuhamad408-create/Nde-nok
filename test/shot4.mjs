@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('pageerror', e => console.log('PAGEERROR', String(e)));
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle' });
+console.log('sections:', await page.locator('section').count());
+console.log('main children:', await page.locator('main > *').count());
+console.log('body text len:', (await page.locator('body').innerText()).length);
+console.log('first 300:', (await page.locator('body').innerText()).slice(0, 300));
+await browser.close();

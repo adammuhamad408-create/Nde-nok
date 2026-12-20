@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('console', m => { if (m.text().includes('focus')) console.log('LOG', m.text().slice(0,200)); });
+page.on('pageerror', e => console.log('PAGEERROR', String(e)));
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: 'Masuk' }).click();
+await page.waitForTimeout(1500);
+console.log('active:', await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
+console.log('email exists:', await page.locator('#email').count());
+console.log('email value/attr:', await page.locator('#email').getAttribute('id'));
+await browser.close();

@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('pageerror', e => console.log('PAGEERROR', String(e)));
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: 'Masuk' }).click();
+await page.waitForTimeout(800);
+const s = await page.locator('section').evaluateAll(els => els.map(e => e.className));
+console.log('sections:', s);
+console.log('login-title in DOM:', await page.locator('#login-title').count());
+console.log('login-box:', await page.locator('.login-box').count());
+await page.screenshot({ path: '/tmp/after.png' });
+await browser.close();

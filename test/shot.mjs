@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('console', m => console.log('CONSOLE', m.type(), m.text()));
+page.on('pageerror', e => console.log('PAGEERROR', String(e)));
+page.on('requestfailed', r => console.log('REQFAIL', r.url(), r.failure()?.errorText));
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle' });
+console.log('title:', await page.title());
+console.log('buttons:', await page.locator('button').allTextContents());
+console.log('html len:', (await page.content()).length);
+await page.screenshot({ path: '/tmp/landing.png', fullPage: true });
+await browser.close();

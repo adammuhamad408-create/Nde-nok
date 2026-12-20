@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('pageerror', e => console.log('PAGEERROR', String(e)));
+page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE-ERR', m.text().slice(0, 300)); });
+await page.goto('http://localhost:5199/', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: 'Masuk' }).click();
+await page.waitForTimeout(500);
+await page.locator('#email').fill('a@b.co');
+await page.locator('#password').fill('x');
+await page.getByRole('button', { name: 'Masuk' }).click();
+await page.waitForTimeout(6000);
+console.log('status:', JSON.stringify(await page.locator('#login-form .status').textContent()));
+console.log('btn disabled:', await page.getByRole('button', { name: /Memasuk|Masuk/ }).first().isDisabled());
+console.log('active:', await page.evaluate(() => document.activeElement?.id));
+await browser.close();
